@@ -1,0 +1,57 @@
+name: CI/CD Pipeline
+
+on: # Triggers the workflow on push and pull request events
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+# Configure permissions for the GITHUB_TOKEN
+# This minimizes the permissions granted to the workflow, following least privilege principle.
+permissions:
+  contents: read # Allow the workflow to read the repository content (required for checkout and scanners)
+  id-token: write # Required for OIDC authentication by some advanced security scanners
+
+jobs:
+  build-test-scan:
+    runs-on: ubuntu-latest # Specify the runner environment
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4 # Pinning to a specific version for stability and security
+        with:
+          fetch-depth: 0 # Required for Gitleaks to scan the entire commit history
+
+      - name: No Specific Build Steps Detected
+        run: |
+          echo "No specific build steps defined for this repository type (no Node.js, Python, or Docker detected)."
+          echo "If your project requires a build, please add appropriate steps here."
+        # No 'continue-on-error' needed as this is an informational message.
+
+      - name: No Specific Test Steps Detected
+        run: |
+          echo "No specific test steps defined for this repository type (no Node.js, Python, or Docker detected)."
+          echo "If your project contains tests, please add appropriate steps here (e.g., 'pytest', 'npm test')."
+        # No 'continue-on-error' needed as this is an informational message.
+
+      - name: Run Gitleaks Scan
+        uses: gitleaks/gitleaks-action@v2 # Pinning to a specific version for stability and security
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # Required for Gitleaks to interact with GitHub API (e.g., create issues)
+        # Gitleaks is designed to fail the build if secrets are found, which is the desired behavior.
+        # Therefore, 'continue-on-error' is intentionally omitted here.
+
+      - name: Run Semgrep Scan
+        uses: returntocorp/semgrep-action@v1 # Pinning to a specific version for stability and security
+        with:
+          # Specify Semgrep rulesets to use. 'p/default' provides a good baseline.
+          # 'p/security-audit' and 'p/secrets' enhance the scan for common security issues.
+          config: |
+            p/default
+            p/security-audit
+            p/secrets
+        env:
+          SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }} # Optional: For Semgrep App integration and advanced features
+        # Semgrep is designed to fail the build if critical security issues are found, which is the desired behavior.
+        # Therefore, 'continue-on-error' is intentionally omitted here.
