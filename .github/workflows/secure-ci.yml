@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest # Specify the runner environment
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4 # Pinning to a specific version for stability and security
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # Pinning to a specific commit SHA for stability and security
         with:
           fetch-depth: 0 # Required for Gitleaks to scan the entire commit history
 
