@@ -43,7 +43,7 @@ jobs:
         # Therefore, 'continue-on-error' is intentionally omitted here.
 
       - name: Run Semgrep Scan
-        uses: returntocorp/semgrep-action@v1 # Pinning to a specific version for stability and security
+        uses: semgrep/semgrep-action@713efdd345f3035192eaa63f56867b88e63e4e5d # Pinning to a specific version for stability and security
         with:
           # Specify Semgrep rulesets to use. 'p/default' provides a good baseline.
           # 'p/security-audit' and 'p/secrets' enhance the scan for common security issues.
